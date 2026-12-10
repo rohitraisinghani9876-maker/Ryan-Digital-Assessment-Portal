@@ -1,0 +1,142 @@
+
+{% extends "base.html" %}
+
+{% block title %}Assignments | Ryan International School{% endblock %}
+{% block heading %}Examination Assignments{% endblock %}
+
+{% block content %}
+
+<section class="panel">
+    <h2>Create Shared Class Examination</h2>
+    <p>Generate one link and access code to share with all students.</p>
+
+    <form method="POST" action="{{ url_for('assignments') }}">
+        <div class="form-grid">
+
+            <div class="field">
+                <label>Select Examination</label>
+                <select name="exam_id" required>
+                    <option value="">Choose Examination</option>
+                    {% for exam in exams %}
+                    <option value="{{ exam.id }}">
+                        {{ exam.title }} - {{ exam.subject or 'General' }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Teacher Creating This Test</label>
+                <select name="teacher_id" required>
+                    <option value="">Choose Teacher</option>
+                    {% for teacher in teachers %}
+                    <option value="{{ teacher.id }}">
+                        {{ teacher.full_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Examination Duration (Minutes)</label>
+                <input type="number" name="duration"
+                       min="1" max="240" value="30" required>
+            </div>
+
+        </div>
+
+        <br>
+        <button type="submit" class="btn">
+            Generate Shared Examination Link
+        </button>
+    </form>
+</section>
+
+{% if generated_link %}
+<section class="panel">
+    <h2>Shared Examination Link Created</h2>
+
+    <p><strong>Share this link with all students:</strong></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input id="examLink" readonly value="{{ generated_link }}"
+               style="flex:1;min-width:200px;padding:12px;">
+        <button type="button" class="btn" onclick="copyText('examLink','linkMessage')">
+            Copy Link
+        </button>
+    </div>
+    <p id="linkMessage"></p>
+
+    <hr>
+
+    <h3>Student Access Code</h3>
+    <p style="font-size:26px;font-weight:bold;letter-spacing:4px;">
+        {{ access_code }}
+    </p>
+    <button type="button" class="btn"
+            onclick="copyValue('{{ access_code }}','codeMessage')">
+        Copy Access Code
+    </button>
+    <p id="codeMessage"></p>
+
+    <p>Share both the link and code. Each student's timer starts separately when they begin their examination.</p>
+</section>
+{% endif %}
+
+<section class="panel">
+    <h2>Individual Student Attempts ({{ assignments|length }})</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Roll Number</th>
+                    <th>Class</th>
+                    <th>Examination</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in assignments %}
+                <tr>
+                    <td>{{ item.full_name }}</td>
+                    <td>{{ item.roll_no }}</td>
+                    <td>{{ item.class_name }} {{ item.division or '' }}</td>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.duration_minutes }} min</td>
+                    <td>{{ item.status|replace('_', ' ')|title }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty">
+                        No student attempts yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function copyText(inputId, messageId) {
+    const field = document.getElementById(inputId);
+    navigator.clipboard.writeText(field.value).then(() => {
+        document.getElementById(messageId).textContent = "Copied successfully.";
+    }).catch(() => {
+        field.select();
+        document.execCommand("copy");
+        document.getElementById(messageId).textContent = "Copied successfully.";
+    });
+}
+
+function copyValue(value, messageId) {
+    navigator.clipboard.writeText(value).then(() => {
+        document.getElementById(messageId).textContent = "Copied successfully.";
+    });
+}
+</script>
+{% endblock %}

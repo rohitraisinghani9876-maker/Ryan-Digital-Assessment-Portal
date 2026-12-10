@@ -1,0 +1,94 @@
+
+{% extends "base.html" %}
+
+{% block title %}Students | Ryan International School{% endblock %}
+{% block heading %}Student Management{% endblock %}
+
+{% block content %}
+
+<section class="panel">
+
+    <h2>Register New Student</h2>
+
+    <form method="POST" action="{{ url_for('students') }}">
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label>Student Full Name</label>
+                <input type="text" name="full_name" required>
+            </div>
+
+            <div class="field">
+                <label>Roll Number</label>
+                <input type="text" name="roll_no" required>
+            </div>
+
+            <div class="field">
+                <label>Class</label>
+                <input type="text" name="class_name"
+                       placeholder="Example: 10">
+            </div>
+
+            <div class="field">
+                <label>Division</label>
+                <input type="text" name="division"
+                       placeholder="Example: A">
+            </div>
+
+        </div>
+
+        <br>
+        <button type="submit" class="btn">Register Student</button>
+
+    </form>
+
+</section>
+
+<section class="panel">
+
+    <h2>Registered Students ({{ students|length }})</h2>
+
+    <div class="table-wrap">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student Name</th>
+                    <th>Roll Number</th>
+                    <th>Class</th>
+                    <th>Division</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for student in students %}
+
+                <tr>
+                    <td>{{ student.id }}</td>
+                    <td>{{ student.full_name }}</td>
+                    <td>{{ student.roll_no }}</td>
+                    <td>{{ student.class_name or '—' }}</td>
+                    <td>{{ student.division or '—' }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5" class="empty">
+                        No students registered yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

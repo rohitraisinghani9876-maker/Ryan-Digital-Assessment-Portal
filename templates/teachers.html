@@ -1,0 +1,87 @@
+
+{% extends "base.html" %}
+
+{% block title %}Teachers | Ryan International School{% endblock %}
+{% block heading %}Teacher Management{% endblock %}
+
+{% block content %}
+
+<section class="panel">
+
+    <h2>Add New Teacher</h2>
+
+    <form method="POST" action="{{ url_for('teachers') }}">
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label>Full Name</label>
+                <input type="text" name="full_name" required>
+            </div>
+
+            <div class="field">
+                <label>Email Address</label>
+                <input type="email" name="email">
+            </div>
+
+            <div class="field">
+                <label>Subject</label>
+                <input type="text" name="subject">
+            </div>
+
+        </div>
+
+        <br>
+        <button class="btn" type="submit">Add Teacher</button>
+
+    </form>
+
+</section>
+
+<section class="panel">
+
+    <h2>Registered Teachers ({{ teachers|length }})</h2>
+
+    <div class="table-wrap">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Teacher Name</th>
+                    <th>Email</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for teacher in teachers %}
+
+                <tr>
+                    <td>{{ teacher.id }}</td>
+                    <td>{{ teacher.full_name }}</td>
+                    <td>{{ teacher.email or '—' }}</td>
+                    <td>{{ teacher.subject or '—' }}</td>
+                    <td>{{ 'Active' if teacher.is_active else 'Inactive' }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5" class="empty">
+                        No teachers registered yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

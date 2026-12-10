@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Join Examination | Ryan International School</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 20px;
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+        .card {
+            max-width: 520px; margin: 35px auto;
+            padding: 28px; background: white;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px #0001;
+        }
+        h1 { color: #15345a; font-size: 23px; }
+        .subtitle { color: #64748b; }
+        label { display: block; margin: 15px 0 6px; font-weight: bold; }
+        input, select {
+            width: 100%; padding: 13px;
+            border: 1px solid #cbd5e1; border-radius: 7px;
+            font-size: 16px;
+        }
+        button {
+            width: 100%; margin-top: 22px; padding: 14px;
+            background: #197b8a; color: white;
+            border: 0; border-radius: 7px;
+            font-size: 16px; font-weight: bold;
+        }
+        .error { color: #b91c1c; }
+        .info { background: #eff6ff; padding: 12px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>RYAN INTERNATIONAL SCHOOL</h1>
+    <p class="subtitle">Digital Assessment Portal</p>
+
+    <h2>{{ exam_link.title }}</h2>
+    <p>Subject: {{ exam_link.subject or 'General' }}</p>
+    <p class="info">
+        Teacher: {{ exam_link.teacher_name }}<br>
+        Duration: {{ exam_link.duration_minutes }} minutes
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="error">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+        <label>Student Full Name</label>
+        <input name="full_name" required>
+
+        <label>Roll Number</label>
+        <input name="roll_no" required>
+
+        <label>Class</label>
+        <input name="class_name" required>
+
+        <label>Division</label>
+        <input name="division" required>
+
+        <label>Select Teacher</label>
+        <select name="teacher_id" required>
+            <option value="{{ exam_link.teacher_id }}">
+                {{ exam_link.teacher_name }}
+            </option>
+        </select>
+
+        <label>Examination Access Code</label>
+        <input name="test_code" required
+               maxlength="8" autocomplete="off"
+               placeholder="Enter the code shared by your teacher">
+
+        <button type="submit">Verify Details and Start Examination</button>
+    </form>
+</div>
+</body>
+</html>

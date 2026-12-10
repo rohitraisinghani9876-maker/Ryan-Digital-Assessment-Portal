@@ -1,0 +1,105 @@
+        url_for("dashboard")
+        if session.get("admin_id")
+        else url_for("login")
+    )
+
+
+# ---------------- LOGIN ----------------
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == 'GET':
+        session.pop('_flashes', None)
+
+    if request.method == "POST":
+
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        conn = db()
+        cursor = conn.cursor(dictionary=True)
+
+        cursor.execute(
+            "SELECT * FROM admins WHERE username=%s",
+            (username,)
+        )
+
+        admin = cursor.fetchone()
+
+        cursor.close()
+        conn.close()
+
+        if admin and check_password_hash(
+            admin["password_hash"], password
+        ):
+
+            session.clear()
+            session["admin_id"] = admin["id"]
+            session["admin_username"] = admin["username"]
+
+            return redirect(url_for("dashboard"))
+
+        flash("Invalid username or password.", "error")
+
+    if request.method == "GET":
+        session.pop("_flashes", None)
+
+    return render_template("login.html")
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+
+    session.clear()
+    return redirect(url_for("login"))
+
+
+# ---------------- DASHBOARD ----------------
+
+@app.route("/dashboard")
+@admin_required
+def dashboard():
+
+    conn = db()
+    cursor = conn.cursor(dictionary=True)
+
+    stats = {}
+
+    for name, table in [
+        ("teachers", "teachers"),
+        ("students", "students"),
+        ("exams", "exams"),
+        ("assignments", "assignments")
+    ]:
+
+        cursor.execute(
+            f"SELECT COUNT(*) AS total FROM {table}"
+        )
+
+        stats[name] = cursor.fetchone()["total"]
+
+    cursor.execute("""
+        SELECT s.full_name, s.roll_no, s.class_name,
+               e.title, a.status,
+               r.obtained_marks, r.total_marks, r.percentage
+
+        FROM assignments a
+        JOIN students s ON s.id=a.student_id
+        JOIN exams e ON e.id=a.exam_id
+        LEFT JOIN results r ON r.assignment_id=a.id
+
+        ORDER BY a.id DESC LIMIT 15
+    """)
+
+    recent = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return render_template(
+        "dashboard.html",
+        stats=stats,
+        recent=recent
+    )
+
+

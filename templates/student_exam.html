@@ -1,0 +1,405 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Examination | Ryan International School</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #F3F6FA;
+            font-family: Arial, sans-serif;
+            color: #243447;
+        }
+
+        .exam-container {
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .school-heading {
+            background: #102F57;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 18px rgba(16, 47, 87, .12);
+        }
+
+        .school-heading h2 {
+            color: white;
+            margin: 0 0 8px;
+            font-size: 25px;
+        }
+
+        .school-heading p {
+            line-height: 1.5;
+            margin: 9px 0;
+        }
+
+        .school-heading hr {
+            border: 0;
+            border-top: 1px solid rgba(255,255,255,.35);
+            margin: 18px 0;
+        }
+
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .exam-header h1 {
+            margin: 0 0 8px;
+            font-size: 27px;
+        }
+
+        .muted {
+            color: #64748b;
+        }
+
+        .timer-box {
+            background: white;
+            border: 1px solid #dce5ef;
+            border-radius: 12px;
+            padding: 15px 22px;
+            color: #475569;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+        }
+
+        .timer-box strong {
+            display: block;
+            color: #c62828;
+            font-size: 25px;
+            margin-top: 6px;
+        }
+
+        .question-card {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 3px 12px rgba(0,0,0,.035);
+        }
+
+        .question-number {
+            color: #174B91;
+            font-weight: 800;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .question-card h3 {
+            line-height: 1.5;
+            font-size: 18px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            margin: 11px 0;
+            border: 1px solid #E2E8F0;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .option-label:hover {
+            background: #EFF6FF;
+            border-color: #8db6e8;
+        }
+
+        .option-label input {
+            width: 17px;
+            height: 17px;
+            accent-color: #174B91;
+            flex-shrink: 0;
+        }
+
+        .exam-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid #E2E8F0;
+            margin: 25px 0;
+        }
+
+        .exam-actions p {
+            margin: 0;
+        }
+
+        .submit-btn {
+            display: inline-block;
+            min-width: 230px;
+            padding: 15px 25px;
+            background: #147d91;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s ease;
+            box-shadow: 0 4px 12px rgba(20,125,145,.2);
+        }
+
+        .submit-btn:hover {
+            background: #105f70;
+            transform: translateY(-2px);
+        }
+
+        .submit-btn:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .exam-warning {
+            display: none;
+            padding: 13px 16px;
+            margin: 15px 0;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            color: #9a3412;
+            border-radius: 9px;
+        }
+
+        #tabWarning {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: rgba(10,20,35,.88);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .warning-box {
+            background: white;
+            max-width: 440px;
+            width: 100%;
+            padding: 32px;
+            border-radius: 16px;
+            text-align: center;
+            font-family: Arial, sans-serif;
+            box-shadow: 0 15px 45px rgba(0,0,0,.25);
+        }
+
+        .warning-icon {
+            font-size: 48px;
+            color: #dc2626;
+        }
+
+        .warning-box h2 {
+            color: #b91c1c;
+            line-height: 1.3;
+        }
+
+        .continue-btn {
+            background: #15345a;
+            color: white;
+            border: 0;
+            padding: 13px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        @media(max-width:600px) {
+            .exam-container {
+                padding: 10px;
+                margin: 10px auto;
+            }
+
+            .school-heading {
+                padding: 18px;
+            }
+
+            .school-heading h2 {
+                font-size: 21px;
+            }
+
+            .exam-header {
+                align-items: stretch;
+            }
+
+            .timer-box {
+                width: 100%;
+            }
+
+            .exam-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .submit-btn {
+                width: 100%;
+            }
+
+            .question-card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="exam-container">
+
+    <div class="school-heading">
+        <h2>RYAN INTERNATIONAL SCHOOL</h2>
+        <p>Digital Assessment Portal</p>
+        <hr>
+
+        <h3>{{ assignment.title }}</h3>
+
+        <p>Student: {{ assignment.full_name }}</p>
+        <p>Roll Number: {{ assignment.roll_no }}</p>
+        <p>
+            Class: {{ assignment.class_name }}
+            | Division: {{ assignment.division }}
+        </p>
+        <p>Subject: {{ assignment.subject }}</p>
+    </div>
+
+    <div class="exam-header">
+        <div>
+            <h1>Online Examination</h1>
+            <p class="muted">Please answer all questions carefully.</p>
+        </div>
+
+        <div class="timer-box">
+            TIME REMAINING
+            <strong id="timer">00:00</strong>
+        </div>
+    </div>
+
+    <div id="examWarning" class="exam-warning"></div>
+
+    <form
+        id="studentExamForm"
+        method="POST"
+        action="{{ url_for('student_exam', token=token) }}"
+        data-token="{{ token }}"
+        data-remaining="{{ remaining }}"
+    >
+
+        {% for question in questions %}
+
+        <div class="question-card">
+
+            <div class="question-number">
+                QUESTION {{ loop.index }} | {{ question.marks }} MARKS
+            </div>
+
+            <h3>{{ question.question_text }}</h3>
+
+            <p class="muted">
+                {% if question.question_type == 'multiple' %}
+                    Select all correct answers.
+                {% else %}
+                    Select one correct answer.
+                {% endif %}
+            </p>
+
+            {% for option in question.options %}
+
+            <label class="option-label">
+
+                {% if question.question_type == 'multiple' %}
+                <input
+                    type="checkbox"
+                    name="q_{{ question.id }}"
+                    value="{{ option.id }}"
+                >
+                {% else %}
+                <input
+                    type="radio"
+                    name="q_{{ question.id }}"
+                    value="{{ option.id }}"
+                >
+                {% endif %}
+
+                <span>{{ option.option_text }}</span>
+
+            </label>
+
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+        <div class="exam-actions">
+
+            <p class="muted">
+                Review your answers carefully before submitting.
+            </p>
+
+            <button
+                type="submit"
+                id="submitExamButton"
+                class="submit-btn"
+                onclick="return confirm('Are you sure you want to submit your examination?');"
+            >
+                Submit Examination
+            </button>
+
+        </div>
+
+    </form>
+
+    <div id="tabWarning">
+        <div class="warning-box">
+
+            <div class="warning-icon">⚠</div>
+
+            <h2>WARNING: TAB SWITCH DETECTED</h2>
+
+            <p>
+                You have left the examination window.
+                Please remain on the examination page.
+            </p>
+
+            <p id="switchCount"></p>
+
+            <button
+                type="button"
+                id="warningContinue"
+                class="continue-btn"
+            >
+                I Understand — Continue Test
+            </button>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/exam.js') }}"></script>
+
+</body>
+</html>

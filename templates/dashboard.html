@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Ryan International School</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fa;
+            color: #243447;
+        }
+
+        .sidebar {
+            width: 245px;
+            height: 100vh;
+            background: #102b46;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 28px 18px;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: bold;
+            line-height: 1.5;
+            margin-bottom: 35px;
+        }
+
+        .brand small {
+            display: block;
+            font-size: 12px;
+            font-weight: normal;
+            color: #b8c9d9;
+        }
+
+        .nav a {
+            display: block;
+            padding: 14px 15px;
+            margin: 7px 0;
+            border-radius: 7px;
+            color: #e5edf5;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: #19758b;
+            color: white;
+        }
+
+        .logout {
+            position: absolute;
+            bottom: 25px;
+            left: 18px;
+            right: 18px;
+        }
+
+        .logout button {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #7891a8;
+            border-radius: 7px;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+        }
+
+        .admin {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 9px;
+            box-shadow: 0 2px 10px #0000000c;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+            color: #65758a;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000a;
+            border-left: 4px solid #19758b;
+        }
+
+        .stat-card p {
+            color: #738196;
+            font-size: 14px;
+        }
+
+        .stat-card h2 {
+            font-size: 30px;
+            margin-top: 12px;
+            color: #102b46;
+        }
+
+        .section {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000a;
+        }
+
+        .section h2 {
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f5f8fb;
+            color: #52657b;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #e6f4ed;
+            color: #167344;
+            font-size: 12px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #8491a2;
+        }
+
+        @media(max-width: 1000px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 650px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .logout {
+                position: static;
+                margin-top: 20px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">
+        RYAN INTERNATIONAL
+        <small>School Administration Portal</small>
+    </div>
+
+    <nav class="nav">
+        <a href="/dashboard" class="active">▦ Dashboard</a>
+        <a href="/teachers">♙ Teachers</a>
+        <a href="/students">♧ Students</a>
+        <a href="/exams">▤ Exams</a>
+        <a href="/assignments">▣ Assignments</a>
+        <a href="/results">◈ Results</a>
+    </nav>
+
+    <form class="logout" action="/logout" method="POST">
+        <button type="submit">⇥ Logout</button>
+    </form>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <h1>Administrator Dashboard</h1>
+
+        <div class="admin">
+            Administrator: <strong>{{ session.get('admin_username', 'Admin') }}</strong>
+        </div>
+    </header>
+
+    <p class="welcome">
+        Welcome back! Here's your school's latest overview.
+    </p>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>Total Teachers</p>
+            <h2>{{ stats.get('teachers', 0) }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Students</p>
+            <h2>{{ stats.get('students', 0) }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Exams</p>
+            <h2>{{ stats.get('exams', 0) }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Assignments</p>
+            <h2>{{ stats.get('assignments', 0) }}</h2>
+        </div>
+
+    </section>
+
+    <section class="section">
+
+        <h2>Recent Examination Activity</h2>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Roll Number</th>
+                        <th>Class</th>
+                        <th>Examination</th>
+                        <th>Status</th>
+                        <th>Marks</th>
+                        <th>Percentage</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in recent %}
+
+                    <tr>
+                        <td>{{ item.full_name }}</td>
+                        <td>{{ item.roll_no }}</td>
+                        <td>{{ item.class_name }}</td>
+                        <td>{{ item.title }}</td>
+
+                        <td>
+                            <span class="status">
+                                {{ item.status or 'Pending' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if item.obtained_marks is not none %}
+                                {{ item.obtained_marks }} / {{ item.total_marks }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.percentage is not none %}
+                                {{ item.percentage }}%
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="empty">
+                            No examination activity available yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

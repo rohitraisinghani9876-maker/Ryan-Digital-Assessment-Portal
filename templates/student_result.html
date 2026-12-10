@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Examination Result | Ryan International School</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f3f6fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .result-card {
+            background: white;
+            max-width: 650px;
+            width: 100%;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 12px 35px #00000012;
+        }
+
+        .heading {
+            text-align: center;
+            color: #173c5c;
+        }
+
+        .heading p {
+            color: #718096;
+        }
+
+        .score {
+            background: #eaf4f7;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .score strong {
+            display: block;
+            font-size: 42px;
+            color: #19758b;
+            margin-top: 10px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .detail {
+            padding: 15px;
+            background: #f7f9fc;
+            border-radius: 8px;
+        }
+
+        .detail small {
+            display: block;
+            color: #718096;
+            margin-bottom: 8px;
+        }
+
+        .detail strong {
+            color: #102b46;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #8491a2;
+            font-size: 12px;
+        }
+
+        @media(max-width:500px) {
+            .details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="result-card">
+
+    <div class="heading">
+
+        <h2>RYAN INTERNATIONAL SCHOOL</h2>
+
+        <p>Digital Assessment Portal</p>
+
+        <hr>
+
+        <h2>Examination Result</h2>
+
+    </div>
+
+    <div style="margin-top:25px;line-height:1.8;">
+
+        <strong>Student:</strong> {{ assignment.full_name }}<br>
+
+        <strong>Roll Number:</strong> {{ assignment.roll_no }}<br>
+
+        <strong>Class:</strong>
+        {{ assignment.class_name or '—' }}
+        {{ assignment.division or '' }}<br>
+
+        <strong>Examination:</strong> {{ assignment.title }}
+
+    </div>
+
+    <div class="score">
+
+        <span>Final Percentage</span>
+
+        <strong>{{ "%.2f"|format(result.percentage|float) }}%</strong>
+
+        <p>
+            Obtained:
+            {{ result.obtained_marks }} /
+            {{ result.total_marks }}
+        </p>
+
+    </div>
+
+    <div class="details">
+
+        <div class="detail">
+            <small>Correct Answers</small>
+            <strong>{{ result.correct_count }}</strong>
+        </div>
+
+        <div class="detail">
+            <small>Incorrect Answers</small>
+            <strong>{{ result.incorrect_count }}</strong>
+        </div>
+
+        <div class="detail">
+            <small>Unanswered Questions</small>
+            <strong>{{ result.unanswered_count }}</strong>
+        </div>
+
+        <div class="detail">
+            <small>Time Taken</small>
+            <strong>
+                {{ (result.time_taken_seconds // 60) }} minutes
+                {{ (result.time_taken_seconds % 60) }} seconds
+            </strong>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        © 2026 Ryan International School
+        <br><br>
+        This is a digitally generated examination result.
+    </div>
+
+</div>
+
+</body>
+</html>

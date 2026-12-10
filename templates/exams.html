@@ -1,0 +1,70 @@
+
+{% extends "base.html" %}
+
+{% block title %}Examinations | Ryan International School{% endblock %}
+{% block heading %}Examination Management{% endblock %}
+
+{% block content %}
+
+<section class="panel">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
+
+        <h2>All Examinations ({{ exams|length }})</h2>
+
+        <a href="{{ url_for('create_exam') }}" class="btn">
+            + Create Examination
+        </a>
+
+    </div>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Examination</th>
+                    <th>Subject</th>
+                    <th>Duration</th>
+                    <th>Questions</th>
+                    <th>Assignments</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for exam in exams %}
+
+                <tr>
+                    <td>{{ exam.id }}</td>
+                    <td><strong>{{ exam.title }}</strong></td>
+                    <td>{{ exam.subject or '—' }}</td>
+                    <td>{{ exam.duration_minutes }} minutes</td>
+                    <td>{{ exam.total_questions }}</td>
+                    <td>{{ exam.total_assignments }}</td>
+                    <td>{{ exam.created_at }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7" class="empty">
+                        No examinations created yet.
+                        Click Create Examination to begin.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,307 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Exam | Ryan International School{% endblock %}
+{% block heading %}Create New Examination{% endblock %}
+
+{% block content %}
+
+<section class="panel">
+
+    <h2>Examination Details</h2>
+
+    <form method="POST" action="{{ url_for('create_exam') }}"
+          id="examBuilder">
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label>Examination Title</label>
+                <input type="text" name="title"
+                       placeholder="Example: Mathematics Final Examination"
+                       required>
+            </div>
+
+            <div class="field">
+                <label>Subject</label>
+                <input type="text" name="subject"
+                       placeholder="Example: Mathematics">
+            </div>
+
+            <div class="field">
+                <label>Duration (Minutes)</label>
+                <input type="number" name="duration"
+                       min="1" max="240" value="30" required>
+            </div>
+
+        </div>
+
+        <hr style="margin:25px 0;border:0;border-top:1px solid #edf0f4;">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+
+            <h2>Examination Questions</h2>
+
+            <button type="button" class="btn" id="addQuestion">
+                + Add Question
+            </button>
+
+        </div>
+
+        <div id="questionsContainer"></div>
+
+        <br>
+
+        <button type="submit" class="btn">
+            Save Examination
+        </button>
+
+        <a href="{{ url_for('exams') }}"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+
+let questionCount = 0;
+
+function addQuestion() {
+
+    const index = questionCount++;
+
+    const container = document.getElementById("questionsContainer");
+
+    const card = document.createElement("div");
+
+    card.className = "question-builder";
+
+    card.style.cssText = `
+        background:#f7f9fc;
+        border:1px solid #e1e8f0;
+        border-radius:10px;
+        padding:20px;
+        margin-top:20px;
+    `;
+
+    card.innerHTML = `
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+
+            <h3>Question ${index + 1}</h3>
+
+            <button type="button"
+                    class="btn btn-secondary remove-question">
+                Remove
+            </button>
+
+        </div>
+
+        <br>
+
+        <div class="field">
+
+            <label>Question Text</label>
+
+            <textarea name="question_text[]"
+                      rows="3"
+                      placeholder="Enter your question"
+                      required></textarea>
+
+        </div>
+
+        <br>
+
+        <div class="form-grid">
+
+            <div class="field">
+
+                <label>Question Type</label>
+
+                <select name="question_type[]" class="question-type">
+
+                    <option value="single">Single Correct Answer</option>
+
+                    <option value="multiple">Multiple Correct Answers</option>
+
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label>Marks</label>
+
+                <input type="number"
+                       name="marks[]"
+                       value="1"
+                       min="0.01"
+                       step="0.01"
+                       required>
+
+            </div>
+
+        </div>
+
+        <br>
+
+        <h4>Answer Options</h4>
+
+        <div class="options-container"></div>
+
+        <br>
+
+        <button type="button" class="btn add-option">
+            + Add Option
+        </button>
+
+    `;
+
+    container.appendChild(card);
+
+    const optionsContainer = card.querySelector(".options-container");
+
+    function addOption() {
+
+        const optionIndex = optionsContainer.children.length;
+
+        const wrapper = document.createElement("div");
+
+        wrapper.style.cssText = `
+            display:flex;
+            align-items:center;
+            gap:10px;
+            margin-bottom:12px;
+        `;
+
+        const input = document.createElement("input");
+
+        input.type = "text";
+        input.name = `options_${index}[]`;
+        input.placeholder = `Option ${optionIndex + 1}`;
+        input.required = true;
+        input.style.cssText = `
+            flex:1;
+            padding:12px;
+            border:1px solid #d5dce2;
+            border-radius:7px;
+            min-width:0;
+        `;
+
+        const correct = document.createElement("input");
+
+        correct.type = "checkbox";
+        correct.name = `correct_${index}[]`;
+        correct.value = optionIndex;
+        correct.title = "Mark as correct answer";
+
+        const label = document.createElement("label");
+
+        label.style.cssText = `
+            display:flex;
+            align-items:center;
+            gap:5px;
+            font-size:12px;
+            white-space:nowrap;
+        `;
+
+        label.append(correct, " Correct");
+
+        const remove = document.createElement("button");
+
+        remove.type = "button";
+        remove.textContent = "✕";
+        remove.className = "btn btn-secondary";
+        remove.style.padding = "10px";
+
+        remove.addEventListener("click", () => {
+            wrapper.remove();
+        });
+
+        wrapper.append(input, label, remove);
+
+        optionsContainer.appendChild(wrapper);
+    }
+
+    addOption();
+    addOption();
+
+    card.querySelector(".add-option").addEventListener("click", addOption);
+
+    card.querySelector(".remove-question").addEventListener("click", () => {
+        card.remove();
+    });
+
+    const typeSelect = card.querySelector(".question-type");
+
+    typeSelect.addEventListener("change", () => {
+
+        const checkboxes = optionsContainer.querySelectorAll(
+            'input[type="checkbox"]'
+        );
+
+        checkboxes.forEach(box => {
+            box.checked = false;
+        });
+
+        // The server validates the number of correct answers.
+    });
+
+}
+
+document.getElementById("addQuestion").addEventListener("click", addQuestion);
+
+document.getElementById("examBuilder").addEventListener("submit", function(e) {
+
+    const cards = document.querySelectorAll(".question-builder");
+
+    if (cards.length === 0) {
+        e.preventDefault();
+        alert("Please add at least one question.");
+        return;
+    }
+
+    for (const card of cards) {
+
+        const options = card.querySelectorAll(".options-container input[type=text]");
+
+        const correct = card.querySelectorAll(
+            '.options-container input[type=checkbox]:checked'
+        );
+
+        const type = card.querySelector(".question-type").value;
+
+        if (options.length < 2) {
+            e.preventDefault();
+            alert("Every question needs at least two options.");
+            return;
+        }
+
+        if (correct.length === 0) {
+            e.preventDefault();
+            alert("Please select at least one correct answer for every question.");
+            return;
+        }
+
+        if (type === "single" && correct.length !== 1) {
+            e.preventDefault();
+            alert("Single-answer questions must have exactly one correct answer.");
+            return;
+        }
+
+    }
+
+});
+
+addQuestion();
+
+</script>
+
+{% endblock %}

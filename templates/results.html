@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examination Results | Ryan International School</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            color: #263445;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            min-width: 245px;
+            background: #102e47;
+            color: white;
+            padding: 22px 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-size: 19px;
+            font-weight: bold;
+            line-height: 1.5;
+            margin-bottom: 35px;
+        }
+
+        .brand small {
+            display: block;
+            font-size: 12px;
+            font-weight: normal;
+            color: #cbd8e4;
+        }
+
+        .nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 7px;
+            font-size: 14px;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: #197e91;
+        }
+
+        .logout {
+            margin-top: auto;
+            display: block;
+            text-align: center;
+            color: white;
+            border: 1px solid #8299aa;
+            border-radius: 8px;
+            padding: 12px;
+            text-decoration: none;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 28px;
+        }
+
+        .topbar {
+            background: #182a43;
+            color: white;
+            padding: 23px 28px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .topbar h1 { font-size: 23px; }
+        .topbar p { margin-top: 8px; color: #e0e8f0; }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 3px 14px rgba(0,0,0,.05);
+        }
+
+        .card-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .card-heading h2 { font-size: 21px; }
+
+        .count {
+            color: #64748b;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .export {
+            display: inline-block;
+            background: #197e91;
+            color: white;
+            padding: 11px 16px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e6ebf0;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1450px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: #edf3f7;
+            color: #34465a;
+            text-align: left;
+            padding: 15px 13px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 13px;
+            border-top: 1px solid #e9edf1;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover { background: #f8fafc; }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .completed { background: #dcfce7; color: #166534; }
+        .in_progress { background: #fef3c7; color: #92400e; }
+        .assigned { background: #e0f2fe; color: #075985; }
+        .expired, .revoked { background: #fee2e2; color: #991b1b; }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        @media(max-width: 750px) {
+            .sidebar {
+                width: 75px;
+                min-width: 75px;
+                padding: 15px 8px;
+            }
+            .brand { font-size: 0; }
+            .brand small { display: none; }
+            .nav a {
+                font-size: 0;
+                text-align: center;
+                padding: 14px 5px;
+            }
+            .logout { font-size: 0; }
+            .main { padding: 15px; }
+            .card { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            RYAN<br>INTERNATIONAL
+            <small>School Administration Portal</small>
+        </div>
+
+        <nav class="nav">
+            <a href="{{ url_for('dashboard') }}">▦ Dashboard</a>
+            <a href="{{ url_for('teachers') }}">♟ Teachers</a>
+            <a href="{{ url_for('students') }}">♧ Students</a>
+            <a href="{{ url_for('exams') }}">▤ Exams</a>
+            <a href="{{ url_for('assignments') }}">▣ Assignments</a>
+            <a href="{{ url_for('results') }}" class="active">◈ Results</a>
+        </nav>
+
+        <a class="logout" href="{{ url_for('logout') }}"
+           onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">
+            ⇥ Logout
+        </a>
+        <form id="logoutForm" method="POST" action="{{ url_for('logout') }}"></form>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <h1>Ryan International School</h1>
+            <p>Student Examination Results</p>
+        </header>
+
+        <section class="card">
+
+            <div class="card-heading">
+                <div>
+                    <h2>Results Overview</h2>
+                    <p class="count">
+                        Total examination assignments: {{ total_assignments }}
+                    </p>
+                </div>
+
+                <a class="export" href="{{ url_for('export_results') }}">
+                    Download Excel Results
+                </a>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Assignment ID</th>
+                            <th>Student Name</th>
+                            <th>Roll Number</th>
+                            <th>Class</th>
+                            <th>Division</th>
+                            <th>Examination</th>
+                            <th>Status</th>
+                            <th>Obtained Marks</th>
+                            <th>Total Marks</th>
+                            <th>Percentage</th>
+                            <th>Correct</th>
+                            <th>Incorrect</th>
+                            <th>Unanswered</th>
+                            <th>Time Taken</th>
+                            <th>Tab Switches</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for row in rows %}
+                        <tr>
+                            <td>{{ row.assignment_id }}</td>
+                            <td>{{ row.full_name }}</td>
+                            <td>{{ row.roll_no }}</td>
+                            <td>{{ row.class_name or '-' }}</td>
+                            <td>{{ row.division or '-' }}</td>
+                            <td>{{ row.exam_title }}</td>
+
+                            <td>
+                                <span class="status {{ row.assignment_status }}">
+                                    {{ row.assignment_status.replace('_', ' ')|title }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ '%.2f'|format(row.obtained_marks|float) if row.obtained_marks is not none else '-' }}
+                            </td>
+                            <td>
+                                {{ '%.2f'|format(row.total_marks|float) if row.total_marks is not none else '-' }}
+                            </td>
+                            <td>
+                                {{ '%.2f'|format(row.percentage|float) ~ '%' if row.percentage is not none else '-' }}
+                            </td>
+                            <td>{{ row.correct_count if row.correct_count is not none else '-' }}</td>
+                            <td>{{ row.incorrect_count if row.incorrect_count is not none else '-' }}</td>
+                            <td>{{ row.unanswered_count if row.unanswered_count is not none else '-' }}</td>
+
+                            <td>
+                                {% if row.time_taken_seconds is not none %}
+                                    {{ (row.time_taken_seconds // 60) }}m
+                                    {{ (row.time_taken_seconds % 60) }}s
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>{{ row.tab_switch_count if row.tab_switch_count is not none else 0 }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="15" class="empty">
+                                No examination assignments found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+    </main>
+</div>
+
+</body>
+</html>
