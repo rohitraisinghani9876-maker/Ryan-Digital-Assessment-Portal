@@ -535,7 +535,7 @@ def student_join(share_token):
         FROM exam_links el
         JOIN exams e ON e.id=el.exam_id
         JOIN teachers t ON t.id=el.teacher_id
-        WHERE el.share_token_hash=%s AND el.is_active=1
+        WHERE el.share_token_hash=%s
     """, (token_hash(share_token),))
 
     exam_link = cursor.fetchone()
