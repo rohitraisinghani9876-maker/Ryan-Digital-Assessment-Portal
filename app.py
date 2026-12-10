@@ -873,14 +873,12 @@ def student_exam(token):
 
     # Handle manual or automatic form submission first.
     if request.method == "POST":
-        # Allow a tiny network delay at the timer boundary.
-        if now <= attempt["deadline_at"] + timedelta(seconds=2):
-            save_answers(assignment, attempt, request.form)
-
+        save_answers(assignment, attempt, request.form)
         finalize_exam(assignment, attempt)
-
-        return redirect(url_for("student_exam", token=token), code=303)
-
+        return redirect(
+            url_for("student_exam", token=token),
+            code=303
+        )
     # If the deadline passed without a submission, finalize saved answers.
     if now >= attempt["deadline_at"]:
         finalize_exam(assignment, attempt)
