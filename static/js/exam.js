@@ -2,6 +2,7 @@
 document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("studentExamForm");
     if (!form) return;
+    form.noValidate = true;
 
     const token = form.dataset.token;
     const timer = document.getElementById("timer");
