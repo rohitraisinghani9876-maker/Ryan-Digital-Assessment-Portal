@@ -109,9 +109,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // TIMER
     
+
 // TIMER — AUTOMATIC PAGE REFRESH AT ZERO
+let refreshStarted = false;
+
 function updateTimer() {
-    if (submissionStarted) return;
+    if (submissionStarted || refreshStarted) return;
+
+    remaining = Math.max(0, remaining);
 
     const minutes = Math.floor(remaining / 60);
     const seconds = remaining % 60;
@@ -123,7 +128,10 @@ function updateTimer() {
     }
 
     if (remaining <= 0) {
+        refreshStarted = true;
         submissionStarted = true;
+
+        clearInterval(timerInterval);
 
         if (timer) {
             timer.textContent = "Time over — submitting...";
@@ -131,13 +139,12 @@ function updateTimer() {
 
         if (submitButton) {
             submitButton.disabled = true;
+            submitButton.textContent = "Submitting...";
         }
 
-        clearInterval(timerInterval);
-
-        // Refresh the page. Flask checks the deadline,
-        // finalizes the examination and shows success.
-        window.location.reload();
+        // Refresh the examination URL.
+        // Flask will check the deadline and finalize the saved answers.
+        window.location.replace(window.location.href);
         return;
     }
 
