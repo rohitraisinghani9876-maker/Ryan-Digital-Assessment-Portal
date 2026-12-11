@@ -108,34 +108,45 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // TIMER
-    function updateTimer() {
-        if (submissionStarted) return;
+    
+// TIMER — AUTOMATIC PAGE REFRESH AT ZERO
+function updateTimer() {
+    if (submissionStarted) return;
 
-        const minutes = Math.floor(remaining / 60);
-        const seconds = remaining % 60;
+    const minutes = Math.floor(remaining / 60);
+    const seconds = remaining % 60;
 
-        if (timer) {
-            timer.textContent =
-                String(minutes).padStart(2, "0") + ":" +
-                String(seconds).padStart(2, "0");
-        }
-
-        if (remaining <= 0) {
-            if (timer) {
-                timer.textContent = "Time over — submitting...";
-            }
-
-            // Triggers the same normal form submission as the button.
-            form.requestSubmit();
-            return;
-        }
-
-        remaining--;
+    if (timer) {
+        timer.textContent =
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0");
     }
 
-    updateTimer();
+    if (remaining <= 0) {
+        submissionStarted = true;
 
-    timerInterval = setInterval(updateTimer, 1000);
+        if (timer) {
+            timer.textContent = "Time over — submitting...";
+        }
+
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+
+        clearInterval(timerInterval);
+
+        // Refresh the page. Flask checks the deadline,
+        // finalizes the examination and shows success.
+        window.location.reload();
+        return;
+    }
+
+    remaining--;
+}
+
+updateTimer();
+timerInterval = setInterval(updateTimer, 1000);
+
 
     // TAB SWITCH TRACKING
     async function recordTabSwitch() {
