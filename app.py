@@ -1,4 +1,4 @@
-
+import math
 import io
 import json
 import secrets
@@ -871,22 +871,24 @@ def student_exam(token):
 
     now = datetime.utcnow()
 
-    # Handle manual or automatic form submission first.
-    if request.method == "POST":
-        save_answers(assignment, attempt, request.form)
-        finalize_exam(assignment, attempt)
-        return redirect(
-            url_for("student_exam", token=token),
-            code=303
-        )
-    # If the deadline passed without a submission, finalize saved answers.
+    # DEADLINE CHECK: never accept answers after the deadline.
     if now >= attempt["deadline_at"]:
         finalize_exam(assignment, attempt)
 
-        return render_template(
-            "submission_success.html",
-            assignment=assignment
-        ), 200
+        return redirect(
+        url_for("student_exam", token=token),
+        code=303
+    )
+
+    # MANUAL SUBMISSION: accept answers only before the deadline.
+    if request.method == "POST":
+        save_answers(assignment, attempt, request.form)
+        finalize_exam(assignment, attempt)
+
+        return redirect(
+        url_for("student_exam", token=token),
+        code=303
+    )
 
     conn = db()
     cursor = conn.cursor(dictionary=True)
@@ -910,9 +912,11 @@ def student_exam(token):
     conn.close()
 
     remaining = max(
-        0,
-        int((attempt["deadline_at"] - datetime.utcnow()).total_seconds())
+    0,
+    math.ceil(
+        (attempt["deadline_at"] - datetime.utcnow()).total_seconds()
     )
+)
 
     response = make_response(render_template(
         "student_exam.html",

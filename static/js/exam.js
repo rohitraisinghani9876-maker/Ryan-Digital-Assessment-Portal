@@ -142,10 +142,14 @@ function updateTimer() {
             submitButton.textContent = "Submitting...";
         }
 
-        // Refresh the examination URL.
-        // Flask will check the deadline and finalize the saved answers.
-        window.location.replace(window.location.href);
-        return;
+        // Wait for pending answer autosaves before refreshing.
+        saveQueue.finally(function () {
+            setTimeout(function () {
+                window.location.replace(window.location.href);
+        }, 1200);
+    });
+
+    return;
     }
 
     remaining--;

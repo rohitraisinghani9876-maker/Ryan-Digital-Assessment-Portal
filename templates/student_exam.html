@@ -151,29 +151,29 @@
 
         .submit-btn {
             display: inline-block;
-            min-width: 230px;
-            padding: 15px 25px;
-            background: #147d91;
-            color: white;
-            border: none;
-            border-radius: 9px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: .2s ease;
-            box-shadow: 0 4px 12px rgba(20,125,145,.2);
-        }
+    min-width: 230px;
+    padding: 15px 25px;
+    background: #C8102E;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s ease;
+    box-shadow: 0 4px 12px rgba(200, 16, 46, 0.2);
+}
 
-        .submit-btn:hover {
-            background: #105f70;
-            transform: translateY(-2px);
-        }
+.submit-btn:hover {
+    background: #A50D25;
+    transform: translateY(-2px);
+}
 
-        .submit-btn:disabled {
-            opacity: .65;
-            cursor: not-allowed;
-            transform: none;
-        }
+.submit-btn:disabled {
+    background: #777777;
+    cursor: not-allowed;
+    transform: none;
+}
 
         .exam-warning {
             display: none;
@@ -218,7 +218,7 @@
         }
 
         .continue-btn {
-            background: #15345a;
+            background: #2b5a15;
             color: white;
             border: 0;
             padding: 13px 25px;
@@ -399,7 +399,7 @@
 
 </div>
 
-<script src="{{ url_for('static', filename='js/exam.js', v='4') }}" defer></script>
+<script src="{{ url_for('static', filename='js/exam.js', v='5') }}" defer></script>
 
 </body>
 </html>
